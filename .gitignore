@@ -1,0 +1,12 @@
+# Ignore for node sever and react app
+node_modules/
+build/
+dist/
+.env
+
+# Ignore for IDEs and OS files
+.vscode/
+.DS_Store
+.idea/
+*.log
+

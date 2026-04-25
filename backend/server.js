@@ -2,6 +2,7 @@ const express = require('express');
 const { Pool } = require('pg');
 const cors = require('cors');
 const helmet = require('helmet');
+require('dotenv').config()
 
 const app = express();
 app.use(helmet());
@@ -61,9 +62,25 @@ const port = process.env.PORT || 8080;
 
 // BUG #5: Server starts even in test mode, causing port conflicts
 // STUDENT FIX: Only start server if NOT in test mode
-app.listen(port, () => {
-   console.log(`Backend running on port ${port}`);
-});
+// app.listen(port, () => {
+//    console.log(`Backend running on port ${port}`);
+// });
+
+if (process.env.NODE_ENV !== 'test') {
+   pool.connect()
+      .then(client => {
+         console.log('Connected to PostgreSQL database successfully!');
+         client.release();
+         
+         app.listen(port, () => {
+            console.log(`Backend running on port ${port}`);
+         });
+      })
+      .catch(err => {
+         console.error('Failed to connect to PostgreSQL database:', err.message);
+         process.exit(1); // Exit with failure code
+      });
+}
 
 // BUG #6: App not exported - tests can't import it!
 // STUDENT FIX: Export the app module
